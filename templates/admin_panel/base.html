@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html><html lang="uz"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Panel{% endblock %} — KBlog Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head><body class="ap">
+
+<header class="ap-header">
+  <div class="ap-header-left" style="display:flex;align-items:center;gap:1rem">
+    <button onclick="toggleSidebar()" class="ap-hbtn" id="sb-toggle" style="display:none">☰</button>
+    <a href="{% url 'panel-dashboard' %}" class="ap-brand">⚡ KBlog</a>
+    <div class="ap-breadcrumb">/ <b>{% block breadcrumb %}Panel{% endblock %}</b></div>
+  </div>
+  <div class="ap-header-right">
+    <a href="{% url 'home' %}" class="ap-hbtn" target="_blank">🌐 Sayt</a>
+    <a href="{% url 'panel-post-create' %}" class="ap-hbtn gold">+ Post</a>
+    <a href="{% url 'logout' %}" class="ap-user">
+      <div class="ap-user-av">{{ user.username|first|upper }}</div>
+      <span class="ap-user-name">{{ user.get_full_name|default:user.username }}</span>
+    </a>
+  </div>
+</header>
+
+<div class="ap-layout">
+  <aside class="ap-sidebar" id="ap-sb">
+    <div class="ap-nav-section">
+      <div class="ap-nav-label">Asosiy</div>
+      <a href="{% url 'panel-dashboard' %}" class="ap-nav-link {% if 'dashboard' in request.resolver_match.url_name %}on{% endif %}">
+        <div class="ico">📊</div>Dashboard
+      </a>
+      <a href="{% url 'panel-posts' %}" class="ap-nav-link {% if 'post' in request.resolver_match.url_name and 'employee' not in request.resolver_match.url_name and 'category' not in request.resolver_match.url_name and 'dashboard' not in request.resolver_match.url_name %}on{% endif %}">
+        <div class="ico">📝</div>Postlar
+      </a>
+      <a href="{% url 'panel-categories' %}" class="ap-nav-link {% if 'category' in request.resolver_match.url_name %}on{% endif %}">
+        <div class="ico">📂</div>Kategoriyalar
+      </a>
+    </div>
+    <div class="ap-nav-divider"></div>
+    <div class="ap-nav-section">
+      <div class="ap-nav-label">Xodimlar</div>
+      <a href="{% url 'panel-employees' %}" class="ap-nav-link {% if 'employee' in request.resolver_match.url_name %}on{% endif %}">
+        <div class="ico">👥</div>Xodimlar
+      </a>
+      <a href="{% url 'panel-employee-create' %}" class="ap-nav-link">
+        <div class="ico">➕</div>Xodim qo'shish
+      </a>
+    </div>
+    <div class="ap-nav-divider"></div>
+    <div class="ap-nav-section">
+      <div class="ap-nav-label">Tez</div>
+      <a href="{% url 'panel-post-create' %}" class="ap-nav-link">
+        <div class="ico">✏️</div>Yangi post
+      </a>
+      <a href="{% url 'home' %}" class="ap-nav-link" target="_blank">
+        <div class="ico">🌐</div>Saytni ko'r
+      </a>
+      <a href="{% url 'logout' %}" class="ap-nav-link danger">
+        <div class="ico">🚪</div>Chiqish
+      </a>
+    </div>
+  </aside>
+
+  <main class="ap-main">
+    {% if messages %}
+    {% for m in messages %}
+    <div class="ap-alert {% if m.tags == 'success' %}ap-alert-ok{% elif m.tags == 'error' %}ap-alert-err{% else %}ap-alert-warn{% endif %}">
+      {% if m.tags == 'success' %}✅{% elif m.tags == 'error' %}❌{% else %}⚠️{% endif %} {{ m }}
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<script>
+function toggleSidebar(){document.getElementById('ap-sb').classList.toggle('open')}
+document.addEventListener('click',function(e){
+  var sb=document.getElementById('ap-sb');
+  var tb=document.getElementById('sb-toggle');
+  if(sb&&tb&&!sb.contains(e.target)&&!tb.contains(e.target))sb.classList.remove('open');
+});
+var mq=window.matchMedia('(max-width:1100px)');
+function checkMQ(e){document.getElementById('sb-toggle').style.display=e.matches?'flex':'none'}
+mq.addListener(checkMQ);checkMQ(mq);
+</script>
+{% block extra_js %}{% endblock %}
+</body></html>

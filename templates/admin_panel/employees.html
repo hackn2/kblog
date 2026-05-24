@@ -1,0 +1,50 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}Xodimlar{% endblock %}
+{% block breadcrumb %}Xodimlar{% endblock %}
+{% block content %}
+<div class="ap-page-hd">
+  <div><div class="ap-page-title">👥 Xodimlar</div><div class="ap-page-sub">{{ employees|length }} ta xodim</div></div>
+  <a href="{% url 'panel-employee-create' %}" class="ap-btn ap-btn-gold">+ Xodim qo'shish</a>
+</div>
+<div class="ap-grid-auto" style="margin-bottom:1.5rem">
+  {% for emp in employees %}
+  <div class="ap-emp-card" style="animation-delay:{{ forloop.counter0 }}0ms">
+    <div class="ap-emp-av">{% if emp.avatar %}<img src="{{ emp.avatar.url }}" alt="">{% else %}{{ emp.full_name|first|upper }}{% endif %}</div>
+    <div class="ap-emp-name">{{ emp.full_name }}</div>
+    {% if emp.position %}<div class="ap-emp-pos">{{ emp.position.name }}</div>{% endif %}
+    {% if emp.phone %}<div style="color:var(--muted);font-size:.78rem;margin-bottom:.6rem">📞 {{ emp.phone }}</div>{% endif %}
+    <span class="badge {% if emp.is_active %}badge-active{% else %}badge-inactive{% endif %}" style="margin-bottom:.8rem">{% if emp.is_active %}Faol{% else %}Nofaol{% endif %}</span>
+    <div style="display:flex;gap:6px">
+      <a href="{% url 'panel-employee-edit' emp.pk %}" class="ap-btn ap-btn-edit ap-btn-sm">✏️</a>
+      <a href="{% url 'panel-employee-delete' emp.pk %}" class="ap-btn ap-btn-del ap-btn-sm">🗑️</a>
+    </div>
+  </div>
+  {% empty %}<div style="grid-column:1/-1;text-align:center;padding:4rem 0;color:var(--muted)">Hali xodimlar yo'q. <a href="{% url 'panel-employee-create' %}" style="color:var(--gold)">Qo'shing</a></div>{% endfor %}
+</div>
+
+<div class="ap-tbl-wrap">
+  <div class="ap-tbl-head"><div class="ap-tbl-ttl">📋 Jadval</div><input type="text" class="ap-search" id="esearch" placeholder="🔍 Qidirish..."></div>
+  <table class="ap-tbl" id="etbl">
+    <thead><tr><th>#</th><th>Xodim</th><th>Lavozim</th><th>Telefon</th><th>Telegram</th><th>Holat</th><th>Amal</th></tr></thead>
+    <tbody>
+      {% for emp in employees %}
+      <tr>
+        <td style="color:var(--muted);font-size:.75rem">{{ forloop.counter }}</td>
+        <td><div style="display:flex;align-items:center;gap:9px">
+          <div class="ap-emp-av" style="width:32px;height:32px;font-size:.8rem;margin:0">{% if emp.avatar %}<img src="{{ emp.avatar.url }}" alt="">{% else %}{{ emp.full_name|first|upper }}{% endif %}</div>
+          <div><div style="font-weight:600;font-size:.86rem">{{ emp.full_name }}</div><div style="font-size:.74rem;color:var(--muted)">{{ emp.user.email|default:"—" }}</div></div>
+        </div></td>
+        <td>{% if emp.position %}<span style="color:var(--gold);font-size:.82rem;font-weight:600">{{ emp.position.name }}</span>{% else %}<span style="color:var(--muted)">—</span>{% endif %}</td>
+        <td style="color:var(--muted);font-size:.82rem">{{ emp.phone|default:"—" }}</td>
+        <td style="font-size:.82rem">{% if emp.telegram_id %}<span style="color:var(--blue)">@{{ emp.telegram_id }}</span>{% else %}—{% endif %}</td>
+        <td><span class="badge {% if emp.is_active %}badge-active{% else %}badge-inactive{% endif %}">{% if emp.is_active %}Faol{% else %}Nofaol{% endif %}</span></td>
+        <td><div style="display:flex;gap:4px"><a href="{% url 'panel-employee-edit' emp.pk %}" class="ap-btn ap-btn-edit ap-btn-sm">✏️</a><a href="{% url 'panel-employee-delete' emp.pk %}" class="ap-btn ap-btn-del ap-btn-sm">🗑️</a></div></td>
+      </tr>
+      {% empty %}<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">Hali xodimlar yo'q</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>document.getElementById('esearch').addEventListener('input',function(){var q=this.value.toLowerCase();document.querySelectorAll('#etbl tbody tr').forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(q)?'':'none'})});</script>
+{% endblock %}

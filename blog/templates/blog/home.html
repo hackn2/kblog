@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static blog_tags %}
+{% block title %}Bosh sahifa — KBlog{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">⭐ Korporativ Blog</div>
+    <h1 class="hero-title">Yangiliklar va <span>Bilimlar</span></h1>
+    <p class="hero-desc">Kompaniyamizning rasmiy blog platformasi. Yangiliklardan xabardor bo'ling.</p>
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-num">{{ posts.paginator.count }}</div>
+        <div class="hero-stat-label">Post</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">{{ categories|length }}</div>
+        <div class="hero-stat-label">Kategoriya</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORY BAR -->
+{% if categories %}
+<div class="cat-bar">
+  <div class="cat-bar-inner">
+    <a href="{% url 'home' %}" class="cat-pill on">🌐 Barchasi</a>
+    {% for c in categories %}
+    <a href="{% url 'category' c.slug %}" class="cat-pill">{{ c.icon }} {{ c.name }} <span style="font-size:.7rem;opacity:.5">({{ c.cnt }})</span></a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- CONTENT -->
+<div class="section">
+  <div class="wrap">
+    {% if posts %}
+
+    <!-- FEATURED + SIDEBAR -->
+    {% with f=posts.object_list.0 %}
+    {% if f %}
+    <div class="row row-main" style="margin-bottom:2rem">
+      <!-- featured -->
+      <div>
+        <div class="featured">
+          <div class="featured-img-wrap">
+            <span class="featured-badge">⭐ Dolzarb</span>
+            {% if f.image %}
+            <img src="{{ f.image.url }}" alt="{{ f.title }}" class="featured-img">
+            {% else %}
+            <div class="featured-img-ph">{% if f.category %}{{ f.category.icon }}{% else %}📝{% endif %}</div>
+            {% endif %}
+          </div>
+          <div class="featured-body">
+            {% if f.category %}
+            <a href="{% url 'category' f.category.slug %}" class="card-cat">{{ f.category.icon }} {{ f.category.name }}</a>
+            {% endif %}
+            <a href="{{ f.get_absolute_url }}" style="font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:900;color:var(--text);display:block;margin-bottom:.8rem;line-height:1.3;transition:var(--ease)" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text)'">{{ f.title }}</a>
+            <p style="color:var(--muted);font-size:.88rem;line-height:1.7;margin-bottom:1.2rem">{{ f.content|truncatewords:45 }}</p>
+            <div class="card-meta">
+              <div class="card-author">
+                <div class="avatar">
+                  {% with av=f.author|author_avatar %}{% if av %}<img src="{{ av }}" alt="">{% else %}{{ f.author.get_full_name|default:f.author.username|first|upper }}{% endif %}{% endwith %}
+                </div>
+                <div>
+                  <div class="author-name">{{ f.author.get_full_name|default:f.author.username }}</div>
+                  {% with pos=f.author|author_position %}{% if pos %}<div class="author-pos">{{ pos }}</div>{% endif %}{% endwith %}
+                </div>
+              </div>
+              <span class="card-date">{{ f.date_posted|date:"d M, Y" }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- sidebar -->
+      <div>
+        <div class="sidebar-box">
+          <div class="sidebar-title">📂 Kategoriyalar</div>
+          <ul class="cat-list">
+            {% for c in categories %}
+            <li><a href="{% url 'category' c.slug %}"><span>{{ c.icon }} {{ c.name }}</span><span class="cat-badge">{{ c.cnt }}</span></a></li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- GRID -->
+    <div class="posts-grid">
+      {% for post in posts.object_list %}
+      {% if not forloop.first %}
+      <div class="card" style="animation-delay:{{ forloop.counter0 }}00ms">
+        {% if post.image %}
+        <img src="{{ post.image.url }}" alt="{{ post.title }}" class="card-img">
+        {% else %}
+        <div class="card-img-ph">{% if post.category %}{{ post.category.icon }}{% else %}📝{% endif %}</div>
+        {% endif %}
+        <div class="card-body">
+          {% if post.category %}
+          <a href="{% url 'category' post.category.slug %}" class="card-cat">{{ post.category.icon }} {{ post.category.name }}</a>
+          {% endif %}
+          <a href="{{ post.get_absolute_url }}" class="card-title">{{ post.title }}</a>
+          <p class="card-excerpt">{{ post.content|truncatewords:25 }}</p>
+          <div class="card-meta">
+            <div class="card-author">
+              <div class="avatar">
+                {% with av=post.author|author_avatar %}{% if av %}<img src="{{ av }}" alt="">{% else %}{{ post.author.get_full_name|default:post.author.username|first|upper }}{% endif %}{% endwith %}
+              </div>
+              <div>
+                <div class="author-name">{{ post.author.get_full_name|default:post.author.username }}</div>
+                {% with pos=post.author|author_position %}{% if pos %}<div class="author-pos">{{ pos }}</div>{% endif %}{% endwith %}
+              </div>
+            </div>
+            <span class="card-date">{{ post.date_posted|date:"d.m.Y" }}</span>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- PAGINATION -->
+    {% if posts.has_other_pages %}
+    <div class="pagination">
+      {% if posts.has_previous %}<a href="?page={{ posts.previous_page_number }}" class="page-btn">← Oldingi</a>{% endif %}
+      {% for n in posts.paginator.page_range %}<a href="?page={{ n }}" class="page-btn {% if posts.number == n %}on{% endif %}">{{ n }}</a>{% endfor %}
+      {% if posts.has_next %}<a href="?page={{ posts.next_page_number }}" class="page-btn">Keyingi →</a>{% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <p class="empty-text">Hozircha postlar yo'q.</p>
+      {% if user.is_staff %}<a href="{% url 'panel-post-create' %}" class="btn btn-gold" style="margin-top:1rem">+ Birinchi post</a>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

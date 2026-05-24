@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load blog_tags %}
+{% block title %}Qidiruv — KBlog{% endblock %}
+{% block content %}
+<div class="post-header">
+  <div class="wrap" style="position:relative;z-index:1">
+    <h1 class="post-full-title">🔍 Qidiruv</h1>
+    {% if q %}<p style="color:var(--muted);margin-top:.5rem">"<b style="color:var(--gold)">{{ q }}</b>" — {% if posts %}{{ posts|length }} natija{% else %}natija topilmadi{% endif %}</p>{% endif %}
+  </div>
+</div>
+<div class="section">
+  <div class="wrap">
+    <form action="{% url 'search' %}" method="get" style="margin-bottom:2rem;max-width:480px">
+      <div style="position:relative">
+        <span style="position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:var(--muted)">🔍</span>
+        <input type="text" name="q" value="{{ q }}" placeholder="Yangi qidiruv..." autofocus
+          style="width:100%;background:rgba(255,255,255,.06);border:1px solid var(--border2);color:var(--text);border-radius:50px;padding:.65rem 1.2rem .65rem 2.5rem;font-size:.9rem;outline:none;transition:var(--ease);font-family:inherit"
+          onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor=''">
+      </div>
+    </form>
+    {% if posts %}
+    <div class="posts-grid">
+      {% for post in posts %}
+      <div class="card">
+        {% if post.image %}<img src="{{ post.image.url }}" alt="{{ post.title }}" class="card-img">
+        {% else %}<div class="card-img-ph">🔍</div>{% endif %}
+        <div class="card-body">
+          {% if post.category %}<a href="{% url 'category' post.category.slug %}" class="card-cat">{{ post.category.name }}</a>{% endif %}
+          <a href="{{ post.get_absolute_url }}" class="card-title">{{ post.title }}</a>
+          <p class="card-excerpt">{{ post.content|truncatewords:25 }}</p>
+          <div class="card-meta">
+            <div class="card-author">
+              <div class="avatar">{{ post.author.username|first|upper }}</div>
+              <div>
+                <div class="author-name">{{ post.author.get_full_name|default:post.author.username }}</div>
+                {% with pos=post.author|author_position %}{% if pos %}<div class="author-pos">{{ pos }}</div>{% endif %}{% endwith %}
+              </div>
+            </div>
+            <span class="card-date">{{ post.date_posted|date:"d.m.Y" }}</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% elif q %}
+    <div class="empty-state"><div class="empty-icon">🔍</div><p class="empty-text">Hech narsa topilmadi.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

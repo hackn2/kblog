@@ -1,0 +1,55 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}Kategoriyalar{% endblock %}
+{% block breadcrumb %}Kategoriyalar{% endblock %}
+{% block content %}
+<div class="ap-page-hd">
+  <div><div class="ap-page-title">📂 Kategoriyalar</div><div class="ap-page-sub">{{ cats|length }} ta kategoriya</div></div>
+</div>
+<div class="ap-grid-2">
+  <div class="ap-tbl-wrap">
+    <div class="ap-tbl-head"><div class="ap-tbl-ttl">Barcha kategoriyalar</div></div>
+    <table class="ap-tbl">
+      <thead><tr><th>#</th><th>Ikona</th><th>Nom</th><th>Slug</th><th>Postlar</th><th>Amal</th></tr></thead>
+      <tbody>
+        {% for c in cats %}
+        <tr>
+          <td style="color:var(--muted);font-size:.75rem">{{ forloop.counter }}</td>
+          <td style="font-size:1.4rem">{{ c.icon }}</td>
+          <td style="font-weight:600">{{ c.name }}</td>
+          <td style="color:var(--muted);font-size:.78rem;font-family:monospace">{{ c.slug }}</td>
+          <td><span style="background:rgba(212,168,67,.1);color:var(--gold);font-weight:700;padding:.18rem .6rem;border-radius:50px;font-size:.8rem">{{ c.cnt }}</span></td>
+          <td><a href="{% url 'panel-category-delete' c.pk %}" class="ap-btn ap-btn-del ap-btn-sm">🗑️</a></td>
+        </tr>
+        {% empty %}<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem">Hali yo'q</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="ap-form-card">
+    <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;margin-bottom:1.3rem">➕ Yangi kategoriya</div>
+    <form method="post" action="{% url 'panel-category-create' %}">
+      {% csrf_token %}
+      <div class="ap-form-group">
+        <label class="ap-form-label">Nomi *</label>
+        <input type="text" name="name" class="ap-form-input" placeholder="Kategoriya nomi" id="cat-name" required>
+      </div>
+      <div class="ap-form-group">
+        <label class="ap-form-label">Slug *</label>
+        <input type="text" name="slug" class="ap-form-input" placeholder="kategoriya-nomi" id="cat-slug" required>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:.3rem">URL uchun (lotin harflari + chiziqcha)</div>
+      </div>
+      <div class="ap-form-group">
+        <label class="ap-form-label">Emoji ikona</label>
+        <input type="text" name="icon" class="ap-form-input" placeholder="📁" style="font-size:1.3rem;text-align:center">
+      </div>
+      <button type="submit" class="ap-btn ap-btn-gold" style="width:100%;justify-content:center">➕ Qo'shish</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.getElementById('cat-name').addEventListener('input',function(){
+  document.getElementById('cat-slug').value=this.value.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9\-]/g,'').replace(/-+/g,'-');
+});
+</script>
+{% endblock %}

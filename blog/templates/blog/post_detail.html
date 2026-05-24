@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load static blog_tags %}
+{% block title %}{{ post.title }} — KBlog{% endblock %}
+
+{% block content %}
+<div class="post-header">
+  <div class="wrap" style="position:relative;z-index:1">
+    {% if post.category %}<a href="{% url 'category' post.category.slug %}" class="card-cat" style="margin-bottom:1rem;display:inline-flex">{{ post.category.icon }} {{ post.category.name }}</a>{% endif %}
+    <h1 class="post-full-title" style="margin-bottom:1.2rem">{{ post.title }}</h1>
+    <div style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap">
+      <div class="card-author">
+        <div class="avatar avatar-lg">
+          {% with av=post.author|author_avatar %}{% if av %}<img src="{{ av }}" alt="">{% else %}{{ post.author.get_full_name|default:post.author.username|first|upper }}{% endif %}{% endwith %}
+        </div>
+        <div>
+          <div class="author-name" style="font-size:.95rem">{{ post.author.get_full_name|default:post.author.username }}</div>
+          {% with pos=post.author|author_position %}{% if pos %}<div class="author-pos">💼 {{ pos }}</div>{% endif %}{% endwith %}
+        </div>
+      </div>
+      <span class="card-date">📅 {{ post.date_posted|date:"d MMMM, Y" }}</span>
+      <span class="card-date">👁 {{ post.views }}</span>
+      <span class="card-date">💬 {{ comments|length }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="wrap">
+    <div class="row row-main">
+      <!-- MAIN -->
+      <div>
+        {% if post.image %}<img src="{{ post.image.url }}" alt="{{ post.title }}" class="post-cover">{% endif %}
+        <div class="post-body">{{ post.content|linebreaks }}</div>
+
+        <!-- AUTHOR BOX -->
+        <div class="author-box">
+          <div class="avatar" style="width:58px;height:58px;font-size:1.3rem;flex-shrink:0">
+            {% with av=post.author|author_avatar %}{% if av %}<img src="{{ av }}" alt="">{% else %}{{ post.author.get_full_name|default:post.author.username|first|upper }}{% endif %}{% endwith %}
+          </div>
+          <div>
+            <div style="font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;margin-bottom:.3rem">{{ post.author.get_full_name|default:post.author.username }}</div>
+            {% with pos=post.author|author_position %}{% if pos %}<div style="color:var(--gold);font-size:.82rem;font-weight:600;margin-bottom:.3rem">{{ pos }}</div>{% endif %}{% endwith %}
+            <div style="color:var(--muted);font-size:.78rem">📅 {{ post.date_posted|date:"d M Y" }} · 👁 {{ post.views }} · 💬 {{ comments|length }}</div>
+          </div>
+        </div>
+
+        <!-- COMMENTS -->
+        <div style="margin-top:2.5rem">
+          <h3 style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;margin-bottom:1.3rem">💬 Izohlar {% if comments %}({{ comments|length }}){% endif %}</h3>
+          {% for c in comments %}
+          <div class="comment-item">
+            <div class="comment-hd">
+              <div class="comment-av">{{ c.name|first|upper }}</div>
+              <span class="comment-name">{{ c.name }}</span>
+              <span class="comment-date">{{ c.created_at|date:"d.m.Y H:i" }}</span>
+            </div>
+            <p class="comment-text">{{ c.body }}</p>
+          </div>
+          {% empty %}
+          <p style="color:var(--muted);font-size:.9rem">Hali izohlar yo'q. Birinchi bo'ling!</p>
+          {% endfor %}
+
+          <div style="background:var(--card);border:1px solid var(--border2);border-radius:var(--rl);padding:1.5rem;margin-top:1.5rem">
+            <h4 style="font-family:'Playfair Display',serif;font-size:.95rem;color:var(--gold);margin-bottom:1rem">✏️ Izoh qoldiring</h4>
+            <form method="post">
+              {% csrf_token %}
+              <div class="form-group">
+                <label class="form-label">Ismingiz</label>
+                {{ form.name }}
+              </div>
+              <div class="form-group">
+                <label class="form-label">Izoh</label>
+                {{ form.body }}
+              </div>
+              <button type="submit" class="btn btn-gold">💬 Yuborish</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div>
+        {% if related %}
+        <div class="sidebar-box">
+          <div class="sidebar-title">🔗 O'xshash postlar</div>
+          {% for r in related %}
+          <div style="padding:.75rem 0;border-bottom:1px solid var(--border2)">
+            <a href="{{ r.get_absolute_url }}" style="color:var(--text);font-size:.86rem;font-weight:600;display:block;margin-bottom:.25rem;transition:var(--ease)" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text)'">{{ r.title }}</a>
+            <span style="font-size:.74rem;color:var(--muted)">{{ r.date_posted|date:"d.m.Y" }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <div class="sidebar-box">
+          <div class="sidebar-title">ℹ️ Post haqida</div>
+          <div style="font-size:.84rem;color:var(--muted);display:flex;flex-direction:column;gap:.6rem">
+            <div>📅 <span style="color:var(--text)">{{ post.date_posted|date:"d M Y" }}</span></div>
+            {% if post.category %}<div>📂 <a href="{% url 'category' post.category.slug %}" style="color:var(--gold)">{{ post.category.name }}</a></div>{% endif %}
+            <div>✍️ <span style="color:var(--text)">{{ post.author.get_full_name|default:post.author.username }}</span></div>
+            {% with pos=post.author|author_position %}{% if pos %}<div>💼 <span style="color:var(--gold)">{{ pos }}</span></div>{% endif %}{% endwith %}
+            <div>👁 <span style="color:var(--text)">{{ post.views }}</span></div>
+            <div>💬 <span style="color:var(--text)">{{ comments|length }}</span></div>
+          </div>
+        </div>
+        <a href="{% url 'home' %}" class="btn btn-outline" style="width:100%;justify-content:center">← Bosh sahifa</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

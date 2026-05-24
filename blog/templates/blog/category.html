@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load blog_tags %}
+{% block title %}{{ cat.name }} — KBlog{% endblock %}
+{% block content %}
+<div class="post-header">
+  <div class="wrap" style="position:relative;z-index:1">
+    <div style="font-size:3rem;margin-bottom:.5rem">{{ cat.icon }}</div>
+    <h1 class="post-full-title">{{ cat.name }}</h1>
+    <p style="color:var(--muted);margin-top:.5rem">{{ posts|length }} ta post</p>
+  </div>
+</div>
+<div class="section">
+  <div class="wrap">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:2rem">
+      <a href="{% url 'home' %}" class="card-cat">🌐 Barchasi</a>
+      {% for c in cats %}<a href="{% url 'category' c.slug %}" class="card-cat" {% if c.slug == cat.slug %}style="background:rgba(212,168,67,.22)"{% endif %}>{{ c.icon }} {{ c.name }}</a>{% endfor %}
+    </div>
+    {% if posts %}
+    <div class="posts-grid">
+      {% for post in posts %}
+      <div class="card">
+        {% if post.image %}<img src="{{ post.image.url }}" alt="{{ post.title }}" class="card-img">
+        {% else %}<div class="card-img-ph">{{ cat.icon }}</div>{% endif %}
+        <div class="card-body">
+          <a href="{{ post.get_absolute_url }}" class="card-title">{{ post.title }}</a>
+          <p class="card-excerpt">{{ post.content|truncatewords:25 }}</p>
+          <div class="card-meta">
+            <div class="card-author">
+              <div class="avatar">{{ post.author.username|first|upper }}</div>
+              <div>
+                <div class="author-name">{{ post.author.get_full_name|default:post.author.username }}</div>
+                {% with pos=post.author|author_position %}{% if pos %}<div class="author-pos">{{ pos }}</div>{% endif %}{% endwith %}
+              </div>
+            </div>
+            <span class="card-date">{{ post.date_posted|date:"d.m.Y" }}</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><div class="empty-icon">{{ cat.icon }}</div><p class="empty-text">Bu kategoriyada postlar yo'q.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

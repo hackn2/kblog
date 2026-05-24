@@ -1,0 +1,82 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}{{ action }}{% endblock %}
+{% block breadcrumb %}{{ action }}{% endblock %}
+{% block content %}
+<div class="ap-page-hd">
+  <div><div class="ap-page-title">✏️ {{ action }}</div><div class="ap-page-sub">{% if post %}{{ post.title|truncatechars:50 }}{% else %}Yangi maqola yozing{% endif %}</div></div>
+  <a href="{% url 'panel-posts' %}" class="ap-btn ap-btn-outline">← Orqaga</a>
+</div>
+<div class="ap-grid-2">
+  <div class="ap-form-card">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="ap-form-group">
+        <label class="ap-form-label">📌 Sarlavha *</label>
+        <input type="text" name="title" class="ap-form-input" placeholder="Post sarlavhasi..." value="{{ form.title.value|default:'' }}" required>
+        {% if form.title.errors %}<div style="color:var(--red);font-size:.76rem;margin-top:.3rem">{{ form.title.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="ap-form-group">
+        <label class="ap-form-label">📝 Mazmun *</label>
+        <textarea name="content" class="ap-form-input" rows="13" placeholder="Post matni..." required>{{ form.content.value|default:'' }}</textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="ap-form-group">
+          <label class="ap-form-label">📂 Kategoriya</label>
+          <select name="category" class="ap-form-input">
+            <option value="">— Tanlang —</option>
+            {% for c in form.category.field.queryset %}
+            <option value="{{ c.pk }}" {% if form.category.value == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.icon }} {{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="ap-form-group">
+          <label class="ap-form-label">🖼️ Rasm</label>
+          <input type="file" name="image" class="ap-form-input" accept="image/*" id="img-in">
+          {% if post and post.image %}<div style="font-size:.74rem;color:var(--muted);margin-top:.3rem">Joriy: <a href="{{ post.image.url }}" target="_blank" style="color:var(--gold)">ko'rish</a></div>{% endif %}
+        </div>
+      </div>
+      <div id="img-preview" style="display:none;margin-bottom:1rem"><img id="prev-img" style="max-width:100%;border-radius:var(--r);border:1px solid var(--border2)" alt=""></div>
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:1.5rem">
+        <input type="checkbox" name="is_published" style="width:17px;height:17px;accent-color:var(--gold)" {% if form.is_published.value %}checked{% endif %}>
+        <span class="ap-form-label" style="margin:0">✅ Nashr qilish (Telegramga bildirishnoma ketadi)</span>
+      </label>
+      <div class="ap-form-footer">
+        <button type="submit" class="ap-btn ap-btn-gold">{% if post %}💾 Saqlash{% else %}🚀 Nashr{% endif %}</button>
+        <a href="{% url 'panel-posts' %}" class="ap-btn ap-btn-outline">Bekor</a>
+      </div>
+    </form>
+  </div>
+  <div>
+    <div class="ap-chart" style="margin-bottom:1rem">
+      <div class="ap-chart-title">💡 Maslahatlar</div>
+      <div style="font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:.8rem">
+        <div>📌 <b style="color:var(--text)">Sarlavha</b> — qisqa va qiziqarli bo'lsin</div>
+        <div>🖼️ <b style="color:var(--text)">Rasm</b> — 16:9 nisbat eng yaxshi ko'rinadi</div>
+        <div>📂 <b style="color:var(--text)">Kategoriya</b> — to'g'ri tanlang</div>
+        <div>📢 <b style="color:var(--text)">Telegram</b> — nashr qilinsa avtomatik ketadi</div>
+      </div>
+    </div>
+    {% if post %}
+    <div class="ap-chart">
+      <div class="ap-chart-title">📊 Statistika</div>
+      <div style="font-size:.84rem;display:flex;flex-direction:column;gap:.6rem">
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Ko'rishlar</span><b style="color:var(--gold)">{{ post.views }}</b></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Izohlar</span><b style="color:var(--gold)">{{ post.comments.count }}</b></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Sana</span><span style="font-size:.78rem">{{ post.date_posted|date:"d.m.Y" }}</span></div>
+      </div>
+      <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border2)">
+        <a href="{{ post.get_absolute_url }}" target="_blank" class="ap-btn ap-btn-outline ap-btn-sm" style="width:100%;justify-content:center">👁 Saytda ko'rish</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.getElementById('img-in').addEventListener('change',function(){
+  var f=this.files[0];if(!f)return;
+  var r=new FileReader();r.onload=function(e){document.getElementById('prev-img').src=e.target.result;document.getElementById('img-preview').style.display='block'};r.readAsDataURL(f);
+});
+</script>
+{% endblock %}

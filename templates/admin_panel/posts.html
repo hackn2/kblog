@@ -1,0 +1,43 @@
+{% extends 'admin_panel/base.html' %}
+{% load blog_tags %}
+{% block title %}Postlar{% endblock %}
+{% block breadcrumb %}Postlar{% endblock %}
+{% block content %}
+<div class="ap-page-hd">
+  <div><div class="ap-page-title">📝 Postlar</div><div class="ap-page-sub">{{ posts|length }} ta post</div></div>
+  <a href="{% url 'panel-post-create' %}" class="ap-btn ap-btn-gold">+ Yangi post</a>
+</div>
+<div class="ap-tbl-wrap">
+  <div class="ap-tbl-head">
+    <div class="ap-tbl-ttl">Barcha postlar</div>
+    <input type="text" class="ap-search" id="psearch" placeholder="🔍 Qidirish...">
+  </div>
+  <table class="ap-tbl" id="ptbl">
+    <thead><tr><th>#</th><th>Sarlavha</th><th>Muallif / Lavozim</th><th>Kategoriya</th><th>Sana</th><th>👁</th><th>Holat</th><th>Amal</th></tr></thead>
+    <tbody>
+      {% for p in posts %}
+      <tr>
+        <td style="color:var(--muted);font-size:.75rem">{{ forloop.counter }}</td>
+        <td><a href="{{ p.get_absolute_url }}" target="_blank" style="color:var(--text);font-weight:600;font-size:.85rem">{{ p.title|truncatechars:48 }}</a></td>
+        <td>
+          <div style="font-size:.84rem;font-weight:600">{{ p.author.get_full_name|default:p.author.username }}</div>
+          {% with pos=p.author|author_position %}{% if pos %}<div style="font-size:.73rem;color:var(--gold)">{{ pos }}</div>{% endif %}{% endwith %}
+        </td>
+        <td>{% if p.category %}<span style="background:rgba(212,168,67,.08);color:var(--gold);font-size:.74rem;padding:.18rem .55rem;border-radius:50px;font-weight:700">{{ p.category.name }}</span>{% else %}<span style="color:var(--muted)">—</span>{% endif %}</td>
+        <td style="color:var(--muted);font-size:.8rem;white-space:nowrap">{{ p.date_posted|date:"d.m.Y H:i" }}</td>
+        <td style="color:var(--muted);font-size:.8rem">{{ p.views }}</td>
+        <td>{% if p.is_published %}<span class="badge badge-pub">Nashr</span>{% else %}<span class="badge badge-draft">Qoralama</span>{% endif %}</td>
+        <td><div style="display:flex;gap:4px">
+          <a href="{{ p.get_absolute_url }}" target="_blank" class="ap-btn ap-btn-outline ap-btn-sm">👁</a>
+          <a href="{% url 'panel-post-edit' p.pk %}" class="ap-btn ap-btn-edit ap-btn-sm">✏️</a>
+          <a href="{% url 'panel-post-delete' p.pk %}" class="ap-btn ap-btn-del ap-btn-sm">🗑️</a>
+        </div></td>
+      </tr>
+      {% empty %}<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:2.5rem">Postlar yo'q. <a href="{% url 'panel-post-create' %}" style="color:var(--gold)">Yozing</a></td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>document.getElementById('psearch').addEventListener('input',function(){var q=this.value.toLowerCase();document.querySelectorAll('#ptbl tbody tr').forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(q)?'':'none'})});</script>
+{% endblock %}

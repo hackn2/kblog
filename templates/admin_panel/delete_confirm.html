@@ -1,0 +1,21 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}O'chirish{% endblock %}
+{% block breadcrumb %}O'chirish{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:center;min-height:60vh">
+  <div class="ap-confirm">
+    <div class="ap-confirm-ico">⚠️</div>
+    <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;margin-bottom:.8rem">O'chirishni tasdiqlang</div>
+    <p style="color:var(--muted);font-size:.9rem;margin-bottom:.5rem">Quyidagi {{ kind }}ni o'chirmoqchisiz:</p>
+    <div style="background:rgba(255,71,87,.06);border:1px solid rgba(255,71,87,.15);border-radius:var(--r);padding:1rem;margin:1rem 0;font-weight:600">{{ obj }}</div>
+    <p style="color:var(--red);font-size:.82rem;margin-bottom:1.5rem">⚠️ Bu amalni qaytarib bo'lmaydi!</p>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="ap-btn ap-btn-del">🗑️ Ha, o'chirish</button>
+      </form>
+      <a href="javascript:history.back()" class="ap-btn ap-btn-outline">✕ Bekor</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

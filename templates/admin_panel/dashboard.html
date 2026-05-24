@@ -1,0 +1,72 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+{% block content %}
+<div class="ap-page-hd">
+  <div><div class="ap-page-title">📊 Dashboard</div><div class="ap-page-sub">Umumiy ko'rinish</div></div>
+  <a href="{% url 'panel-post-create' %}" class="ap-btn ap-btn-gold">+ Yangi post</a>
+</div>
+
+<div class="ap-stats">
+  <div class="ap-stat g"><div class="ap-stat-ico">📝</div><div class="ap-stat-val">{{ total_posts }}</div><div class="ap-stat-label">Jami postlar</div></div>
+  <div class="ap-stat gr"><div class="ap-stat-ico">✅</div><div class="ap-stat-val">{{ pub_posts }}</div><div class="ap-stat-label">Nashr qilingan</div></div>
+  <div class="ap-stat b"><div class="ap-stat-ico">💬</div><div class="ap-stat-val">{{ total_comments }}</div><div class="ap-stat-label">Izohlar</div></div>
+  <div class="ap-stat o"><div class="ap-stat-ico">👥</div><div class="ap-stat-val">{{ total_employees }}</div><div class="ap-stat-label">Xodimlar</div></div>
+  <div class="ap-stat r"><div class="ap-stat-ico">📂</div><div class="ap-stat-val">{{ total_cats }}</div><div class="ap-stat-label">Kategoriyalar</div></div>
+</div>
+
+<div class="ap-grid-2" style="margin-bottom:1.5rem">
+  <div class="ap-chart">
+    <div class="ap-chart-title">📂 Kategoriyalar bo'yicha</div>
+    {% if cat_stats %}
+    <div class="ap-bars">
+      {% with max=cat_stats.0.cnt %}
+      {% for c in cat_stats %}
+      <div class="ap-bar-row">
+        <div class="ap-bar-label">{{ c.icon }} {{ c.name }}</div>
+        <div class="ap-bar-track"><div class="ap-bar-fill" style="width:{% if max %}{% widthratio c.cnt max 100 %}%{% else %}0%{% endif %};animation-delay:{{ forloop.counter0 }}00ms"></div></div>
+        <div class="ap-bar-val">{{ c.cnt }}</div>
+      </div>
+      {% endfor %}{% endwith %}
+    </div>
+    {% else %}<p style="color:var(--muted);font-size:.85rem">Hali yo'q</p>{% endif %}
+  </div>
+  <div class="ap-chart">
+    <div class="ap-chart-title">✍️ Faol mualliflar</div>
+    {% if author_stats %}
+    <div class="ap-bars">
+      {% with max=author_stats.0.cnt %}
+      {% for a in author_stats %}
+      <div class="ap-bar-row">
+        <div class="ap-bar-label">{{ a.get_full_name|default:a.username }}</div>
+        <div class="ap-bar-track"><div class="ap-bar-fill" style="width:{% if max %}{% widthratio a.cnt max 100 %}%{% else %}0%{% endif %};background:linear-gradient(135deg,#4FC3F7,#0288D1);animation-delay:{{ forloop.counter0 }}00ms"></div></div>
+        <div class="ap-bar-val" style="color:var(--blue)">{{ a.cnt }}</div>
+      </div>
+      {% endfor %}{% endwith %}
+    </div>
+    {% else %}<p style="color:var(--muted);font-size:.85rem">Hali yo'q</p>{% endif %}
+  </div>
+</div>
+
+<div class="ap-tbl-wrap">
+  <div class="ap-tbl-head">
+    <div class="ap-tbl-ttl">🕐 So'nggi postlar</div>
+    <a href="{% url 'panel-posts' %}" class="ap-btn ap-btn-outline ap-btn-sm">Barchasi →</a>
+  </div>
+  <table class="ap-tbl">
+    <thead><tr><th>Sarlavha</th><th>Muallif</th><th>Kategoriya</th><th>Sana</th><th>Holat</th><th>Amal</th></tr></thead>
+    <tbody>
+      {% for p in recent_posts %}
+      <tr>
+        <td><a href="{{ p.get_absolute_url }}" target="_blank" style="color:var(--text);font-weight:600;font-size:.86rem">{{ p.title|truncatechars:45 }}</a></td>
+        <td style="color:var(--muted);font-size:.83rem">{{ p.author.get_full_name|default:p.author.username }}</td>
+        <td>{% if p.category %}<span style="color:var(--gold);font-size:.78rem">{{ p.category.name }}</span>{% else %}—{% endif %}</td>
+        <td style="color:var(--muted);font-size:.8rem;white-space:nowrap">{{ p.date_posted|date:"d.m.Y" }}</td>
+        <td>{% if p.is_published %}<span class="badge badge-pub">Nashr</span>{% else %}<span class="badge badge-draft">Qoralama</span>{% endif %}</td>
+        <td><div style="display:flex;gap:5px"><a href="{% url 'panel-post-edit' p.pk %}" class="ap-btn ap-btn-edit ap-btn-sm">✏️</a><a href="{% url 'panel-post-delete' p.pk %}" class="ap-btn ap-btn-del ap-btn-sm">🗑️</a></div></td>
+      </tr>
+      {% empty %}<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem">Hali postlar yo'q</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

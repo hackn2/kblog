@@ -1,0 +1,88 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}{{ action }}{% endblock %}
+{% block breadcrumb %}{{ action }}{% endblock %}
+{% block content %}
+<div class="ap-page-hd">
+  <div><div class="ap-page-title">👤 {{ action }}</div><div class="ap-page-sub">{% if emp %}{{ emp.full_name }}{% else %}Yangi xodim ma'lumotlari{% endif %}</div></div>
+  <a href="{% url 'panel-employees' %}" class="ap-btn ap-btn-outline">← Orqaga</a>
+</div>
+<div class="ap-grid-2">
+  <div class="ap-form-card">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="ap-form-group">
+        <label class="ap-form-label">👤 Foydalanuvchi *</label>
+        <select name="user" class="ap-form-input" required>
+          <option value="">— Tanlang —</option>
+          {% for u in form.user.field.queryset %}
+          <option value="{{ u.pk }}" {% if form.user.value == u.pk|stringformat:"s" %}selected{% endif %}>{{ u.username }} — {{ u.get_full_name|default:u.email }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="ap-form-group">
+        <label class="ap-form-label">📛 To'liq ism *</label>
+        <input type="text" name="full_name" class="ap-form-input" placeholder="Ism Familiya Sharif" value="{{ form.full_name.value|default:'' }}" required>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="ap-form-group">
+          <label class="ap-form-label">💼 Lavozim</label>
+          <select name="position" class="ap-form-input">
+            <option value="">— Tanlang —</option>
+            {% for p in form.position.field.queryset %}
+            <option value="{{ p.pk }}" {% if form.position.value == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="ap-form-group">
+          <label class="ap-form-label">📞 Telefon</label>
+          <input type="text" name="phone" class="ap-form-input" placeholder="+998 90 123 45 67" value="{{ form.phone.value|default:'' }}">
+        </div>
+      </div>
+      <div class="ap-form-group">
+        <label class="ap-form-label">✈️ Telegram ID</label>
+        <input type="text" name="telegram_id" class="ap-form-input" placeholder="username (@ siz)" value="{{ form.telegram_id.value|default:'' }}">
+      </div>
+      <div class="ap-form-group">
+        <label class="ap-form-label">📝 Bio</label>
+        <textarea name="bio" class="ap-form-input" rows="3" placeholder="Qisqacha...">{{ form.bio.value|default:'' }}</textarea>
+      </div>
+      <div class="ap-form-group">
+        <label class="ap-form-label">🖼️ Avatar</label>
+        <input type="file" name="avatar" class="ap-form-input" accept="image/*" id="av-in">
+        {% if emp and emp.avatar %}
+        <div style="margin-top:.5rem;display:flex;align-items:center;gap:9px">
+          <div class="ap-emp-av" style="margin:0"><img src="{{ emp.avatar.url }}" alt=""></div>
+          <span style="font-size:.76rem;color:var(--muted)">Joriy avatar</span>
+        </div>
+        {% endif %}
+        <div id="av-preview" style="display:none;margin-top:.6rem"><div class="ap-emp-av" style="margin:0"><img id="av-img" alt=""></div></div>
+      </div>
+      <label style="display:flex;align-items:center;gap:9px;cursor:pointer;margin-bottom:1.5rem">
+        <input type="checkbox" name="is_active" style="width:17px;height:17px;accent-color:var(--gold)" {% if form.is_active.value %}checked{% endif %}>
+        <span class="ap-form-label" style="margin:0">✅ Faol xodim</span>
+      </label>
+      <div class="ap-form-footer">
+        <button type="submit" class="ap-btn ap-btn-gold">{% if emp %}💾 Saqlash{% else %}➕ Qo'shish{% endif %}</button>
+        <a href="{% url 'panel-employees' %}" class="ap-btn ap-btn-outline">Bekor</a>
+      </div>
+    </form>
+  </div>
+  <div class="ap-chart">
+    <div class="ap-chart-title">ℹ️ Eslatma</div>
+    <div style="font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:.8rem">
+      <div>👤 <b style="color:var(--text)">Foydalanuvchi</b> — blog tizimdagi user bilan bog'lanadi</div>
+      <div>💼 <b style="color:var(--text)">Lavozim</b> — postlar va xodimlar sahifasida ko'rinadi</div>
+      <div>✈️ <b style="color:var(--text)">Telegram</b> — bot orqali bildirishnoma olish uchun</div>
+      <div>🖼️ <b style="color:var(--text)">Avatar</b> — profil rasmi, postlarda ham ko'rinadi</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.getElementById('av-in').addEventListener('change',function(){
+  var f=this.files[0];if(!f)return;
+  var r=new FileReader();r.onload=function(e){document.getElementById('av-img').src=e.target.result;document.getElementById('av-preview').style.display='block'};r.readAsDataURL(f);
+});
+</script>
+{% endblock %}

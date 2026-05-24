@@ -1,0 +1,103 @@
+{% load static %}<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}KBlog{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="{% url 'home' %}" class="nav-logo">
+      <span class="nav-dot"></span>KBlog
+    </a>
+    <div class="nav-links">
+      <a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}on{% endif %}">Bosh sahifa</a>
+      <a href="{% url 'employees' %}" class="nav-link {% if request.resolver_match.url_name == 'employees' %}on{% endif %}">Xodimlar</a>
+      {% if user.is_authenticated and user.is_staff %}
+      <a href="{% url 'panel-dashboard' %}" class="nav-link">⚙️ Panel</a>
+      {% endif %}
+      {% if user.is_authenticated %}
+      <a href="{% url 'logout' %}" class="nav-link">Chiqish</a>
+      {% else %}
+      <a href="{% url 'login' %}" class="nav-link">Kirish</a>
+      <a href="{% url 'register' %}" class="nav-link nav-cta">Ro'yxat</a>
+      {% endif %}
+    </div>
+    <form class="nav-search" action="{% url 'search' %}" method="get">
+      <span class="nav-search-icon">🔍</span>
+      <input type="text" name="q" placeholder="Qidirish..." value="{{ request.GET.q|default:'' }}">
+    </form>
+  </div>
+</nav>
+
+{% if messages %}
+<div class="wrap" style="margin-top:1rem">
+  {% for m in messages %}
+  <div class="alert {% if m.tags == 'success' %}alert-ok{% elif m.tags == 'error' %}alert-err{% else %}alert-warn{% endif %}">
+    {% if m.tags == 'success' %}✅{% elif m.tags == 'error' %}❌{% else %}⚠️{% endif %} {{ m }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="row row-4" style="margin-bottom:2rem">
+      <div>
+        <div class="footer-brand">KBlog</div>
+        <p class="footer-desc">Korporativ yangiliklar va bilimlar uchun birlamchi manba.</p>
+      </div>
+      <div>
+        <div class="footer-head">Sayt</div>
+        <ul class="footer-links">
+          <li><a href="{% url 'home' %}">→ Bosh sahifa</a></li>
+          <li><a href="{% url 'employees' %}">→ Xodimlar</a></li>
+          <li><a href="{% url 'search' %}">→ Qidirish</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-head">Hisob</div>
+        <ul class="footer-links">
+          {% if user.is_authenticated %}
+          {% if user.is_staff %}<li><a href="{% url 'panel-dashboard' %}">→ Admin panel</a></li>{% endif %}
+          <li><a href="{% url 'logout' %}">→ Chiqish</a></li>
+          {% else %}
+          <li><a href="{% url 'login' %}">→ Kirish</a></li>
+          <li><a href="{% url 'register' %}">→ Ro'yxat</a></li>
+          {% endif %}
+        </ul>
+      </div>
+      <div>
+        <div class="footer-head">Manzil</div>
+        <div id="footer-map"></div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 KBlog. Barcha huquqlar himoyalangan.</div>
+      <div style="font-size:.78rem;color:var(--muted)">Django · Google SSO · Yandex Maps · Telegram</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+function initFooterMap(){
+  if(typeof ymaps==='undefined')return;
+  ymaps.ready(function(){
+    var m=new ymaps.Map('footer-map',{center:[41.2995,69.2401],zoom:11,controls:[]});
+    m.geoObjects.add(new ymaps.Placemark([41.2995,69.2401],{},{preset:'islands#goldIcon'}));
+    m.behaviors.disable('scrollZoom');
+  });
+}
+</script>
+<script src="https://api-maps.yandex.ru/2.1/?apikey={{ YANDEX_KEY }}&lang=uz_UZ&onload=initFooterMap" async defer></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

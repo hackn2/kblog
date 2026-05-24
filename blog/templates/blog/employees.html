@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Xodimlar — KBlog{% endblock %}
+
+{% block content %}
+<div class="emp-hero">
+  <div class="wrap" style="position:relative;z-index:1">
+    <h1 class="emp-title">Bizning <span>Jamoa</span></h1>
+    <p style="color:var(--muted);margin-top:.7rem;font-size:1rem">Kompaniyamizning eng yaxshi mutaxassislari</p>
+    <div style="display:flex;justify-content:center;gap:3rem;margin-top:1.5rem">
+      <div style="text-align:center">
+        <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;background:var(--g);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">{{ employees|length }}</div>
+        <div style="font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Xodim</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;background:var(--g);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">{{ positions|length }}</div>
+        <div style="font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Lavozim</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if positions %}
+<div class="cat-bar">
+  <div class="cat-bar-inner">
+    <button onclick="filterPos('all')" class="cat-pill on" id="f-all">🏢 Barchasi</button>
+    {% for p in positions %}<button onclick="filterPos('{{ p.name }}')" class="cat-pill">{{ p.name }}</button>{% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="section">
+  <div class="wrap">
+    {% if employees %}
+    <div class="posts-grid-3" id="emp-grid">
+      {% for emp in employees %}
+      <div class="emp-card" data-pos="{{ emp.position.name|default:'' }}" style="animation-delay:{{ forloop.counter0 }}0ms">
+        <div class="emp-avatar">
+          {% if emp.avatar %}<img src="{{ emp.avatar.url }}" alt="{{ emp.full_name }}">
+          {% else %}{{ emp.full_name|first|upper }}{% endif %}
+        </div>
+        <div class="emp-name">{{ emp.full_name }}</div>
+        {% if emp.position %}
+        <div class="emp-pos">{{ emp.position.name }}</div>
+        {% else %}
+        <div class="emp-pos" style="background:rgba(94,116,146,.1);color:var(--muted);border-color:rgba(94,116,146,.15)">Belgilanmagan</div>
+        {% endif %}
+        {% if emp.phone %}<div class="emp-phone">📞 {{ emp.phone }}</div>{% endif %}
+        {% if emp.bio %}<p class="emp-bio">{{ emp.bio }}</p>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><div class="empty-icon">👤</div><p class="empty-text">Xodimlar ro'yxati bo'sh.</p></div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- YANDEX MAP -->
+<div class="map-section">
+  <div class="wrap">
+    <h2 style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;margin-bottom:.5rem">📍 Bizning Manzil</h2>
+    <p style="color:var(--muted);font-size:.86rem;margin-bottom:1.2rem">Toshkent shahri, O'zbekiston</p>
+    <div class="map-wrap"><div id="ymap"></div></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterPos(pos){
+  document.querySelectorAll('.cat-pill').forEach(b=>b.classList.remove('on'));
+  event.target.classList.add('on');
+  document.querySelectorAll('#emp-grid .emp-card').forEach(c=>{
+    c.style.display=(pos==='all'||c.dataset.pos===pos)?'':'none';
+  });
+}
+function initMap(){
+  if(typeof ymaps==='undefined')return;
+  ymaps.ready(function(){
+    var m=new ymaps.Map('ymap',{center:[41.2995,69.2401],zoom:14,controls:['zoomControl','fullscreenControl']});
+    var p=new ymaps.Placemark([41.2995,69.2401],
+      {balloonContentHeader:'<b>KBlog Ofis</b>',balloonContentBody:"Toshkent, O'zbekiston"},
+      {preset:'islands#goldDotIconWithCaption',iconCaption:'KBlog'});
+    m.geoObjects.add(p);p.balloon.open();
+  });
+}
+</script>
+<script src="https://api-maps.yandex.ru/2.1/?apikey=YOUR_YANDEX_KEY&lang=uz_UZ&onload=initMap" async defer></script>
+{% endblock %}
